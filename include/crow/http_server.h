@@ -257,6 +257,11 @@ namespace crow // NOTE: Already documented in "crow/app.h"
                   [this, p, &ic, context_idx](error_code ec) {
                       if (!ec)
                       {
+                          // barch_tcp_nodelay: without this every keep-alive request
+                          // after the first on a connection waits 40ms for a delayed
+                          // ACK, because a response leaves as two writes. See DONE 225.
+                          error_code barch_nodelay_ec;
+                          p->socket().set_option(asio::ip::tcp::no_delay(true), barch_nodelay_ec);
                           asio::post(ic,
                             [p] {
                                 p->start();
