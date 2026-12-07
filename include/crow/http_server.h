@@ -1,5 +1,16 @@
 #pragma once
 
+// barch: TODO 599. On Windows SO_REUSEADDR lets a second process bind a
+// port another already listens on, so two servers split its connections.
+// The acceptor asks for no reuse there, and the second bind fails.
+#ifndef CROW_ACCEPTOR_REUSE_ADDR
+#ifdef _WIN32
+#define CROW_ACCEPTOR_REUSE_ADDR false
+#else
+#define CROW_ACCEPTOR_REUSE_ADDR true
+#endif
+#endif
+
 #ifdef CROW_USE_BOOST
 #include <boost/asio.hpp>
 #ifdef CROW_ENABLE_SSL
@@ -49,7 +60,7 @@ namespace crow // NOTE: Already documented in "crow/app.h"
              uint16_t concurrency = 1,
              uint8_t timeout = 5,
              typename Adaptor::context* adaptor_ctx = nullptr):
-          acceptor_(io_context_,endpoint),
+          acceptor_(io_context_,endpoint,CROW_ACCEPTOR_REUSE_ADDR),
           signals_(io_context_),
           tick_timer_(io_context_),
           handler_(handler),
