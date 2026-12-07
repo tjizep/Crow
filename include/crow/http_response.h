@@ -247,7 +247,11 @@ namespace crow
                 }
                 if (complete_request_handler_)
                 {
-                    complete_request_handler_();
+                    // barch_deferred_end: the handler clears itself, and it may
+                    // hold the last reference to this response's connection. The
+                    // copy keeps the connection until this returns. See TODO 911.
+                    auto barch_deferred_end = complete_request_handler_;
+                    barch_deferred_end();
                     manual_length_header = false;
                     skip_body = false;
                 }
